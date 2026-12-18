@@ -2,15 +2,17 @@ import '../models/product.dart';
 import '../models/post.dart';
 
 class MockData {
-  static const Product hoodie = Product(
+  static const hoodie = Product(
     id: 'p001',
     name: 'Hoodie urbano',
     price: 129900,
     image: 'assets/images/hoodie.jpg',
     sizes: ['S', 'M', 'L', 'XL'],
+    description: 'Hoodie de estilo urbano color lavanda.',
+    brand: 'Marca local',
   );
 
-  static const List<Post> posts = [
+  static const posts = [
     Post(
       id: 'post001',
       creator: '@valenstyle',

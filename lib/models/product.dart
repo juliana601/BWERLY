@@ -4,6 +4,8 @@ class Product {
   final int price;
   final String image;
   final List<String> sizes;
+  final String description;
+  final String brand;
 
   const Product({
     required this.id,
@@ -11,5 +13,7 @@ class Product {
     required this.price,
     required this.image,
     required this.sizes,
+    this.description = '',
+    this.brand = 'Marca local',
   });
 }
