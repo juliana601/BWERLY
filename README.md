@@ -21,3 +21,52 @@ Feed, like, guardar, seguir, abrir producto, talla obligatoria, agregar, contado
 
 ## Próximas versiones
 Explorar, perfiles, comentarios, publicación, checkout detallado, pedidos, autenticación, persistencia, video y backend quedan pendientes. No son parte del avance 0.1.
+
+## Bwerly v0.2 — Daniel
+
+Base: 4261fae (v0.1.0). Se conserva el carrito original y se amplían catálogo, búsqueda, filtros, perfil y estado social en memoria. Las imágenes nuevas son ilustraciones provisionales locales, no fotografías comerciales. No hay backend ni persistencia.
+
+### Probar fuera del repositorio (PowerShell)
+
+Descomprime el ZIP en una carpeta independiente y abre una terminal allí. Se incluyen las plataformas originales; si falta alguna, ejecuta `flutter create --platforms=web,android .` únicamente en la copia independiente.
+
+```powershell
+flutter pub get
+dart format lib test
+flutter analyze
+flutter test
+flutter run -d chrome
+```
+
+Se recomienda comparar la versión de Flutter con Juliana. El SDK de Daniel 3.50.3 reportó avisos de obsolescencia de material.dart en v0.1; no se migró la dependencia sin verificar compatibilidad. No se ejecutó Flutter en el entorno de generación; análisis, pruebas y compilación pendientes de validar localmente. Hay 18 casos de prueba escritos (4 originales + 14 nuevos).
+
+### Integrar al repositorio existente
+
+Detén Flutter. Revisa `git status` y conserva cualquier edición propia. Si solo hay cambios automáticos de Flutter, revisa `git diff` antes de restaurarlos. Actualiza la rama de Daniel con `git fetch origin` y `git merge origin/main` si corresponde. La rama existente `feature/daniel-feed` es válida; si el equipo acuerda el nuevo nombre, puedes crear `git switch -c feature/daniel-catalog` desde ella.
+
+Desde la carpeta descomprimida, ejecuta:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\integrar.ps1 -Destino C:\proyectos\BWERLY
+```
+
+El script exige Git limpio y rama de Daniel, crea respaldo ZIP del HEAD y copia archivos sin eliminar plataformas ni historial. Si falla durante la copia, revisa `git status` y el respaldo antes de repetir. Después, en el repositorio:
+
+```powershell
+cd C:\proyectos\BWERLY
+flutter pub get
+dart format lib test
+flutter analyze
+flutter test
+flutter run -d chrome
+```
+
+Prueba las rutas, búsqueda combinada, tallas, carrito, comentarios, guardados, seguimiento y edición del perfil. Detén Flutter, revisa `git diff` y `git status`; no incluyas cambios de plataformas generados por el SDK sin coordinar. Publica únicamente después de validar:
+
+```powershell
+git add lib assets test pubspec.yaml pubspec.lock analysis_options.yaml README.md CHANGELOG.md integrar.ps1
+git commit -m "Bwerly v0.2: catalogo e interacciones sociales"
+git push -u origin HEAD
+```
+
+Abre un pull request hacia main para revisión conjunta.

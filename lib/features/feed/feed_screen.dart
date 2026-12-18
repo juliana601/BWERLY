@@ -3,115 +3,86 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/mock_data.dart';
-import '../cart/cart_provider.dart';
+import '../../core/routes/app_navigation.dart';
+import '../social/social_provider.dart';
 import 'post_card.dart';
 
-class FeedScreen extends ConsumerWidget {
+class FeedScreen extends ConsumerStatefulWidget {
   const FeedScreen({super.key});
-
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final count = ref.watch(cartCountProvider);
+  ConsumerState<FeedScreen> createState() => _FeedScreenState();
+}
 
+class _FeedScreenState extends ConsumerState<FeedScreen> {
+  bool following = false;
+  @override
+  Widget build(BuildContext context) {
+    final posts = following
+        ? ref.watch(followingPostsProvider)
+        : MockData.posts;
     return Scaffold(
       appBar: AppBar(
-        title: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.shopping_bag_outlined),
-            SizedBox(width: 8),
-            Text(
-              'Bwerly',
-              style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-            ),
-          ],
+        title: const Text(
+          'Bwerly',
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Búsqueda: próxima versión')),
-              );
-            },
+            tooltip: 'Buscar',
+            onPressed: () => context.go('/search'),
             icon: const Icon(Icons.search),
           ),
-          IconButton(
-            onPressed: () => context.push('/cart'),
-            icon: Badge(
-              isLabelVisible: count > 0,
-              label: Text('$count'),
-              child: const Icon(Icons.shopping_bag_outlined),
-            ),
-          ),
+          const CartAction(),
         ],
       ),
+      bottomNavigationBar: const AppNavigation(index: 0),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 540),
           child: Column(
             children: [
-              const Padding(
-                padding: EdgeInsets.all(12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Para ti',
-                      style: TextStyle(
-                        color: Color(0xFF7000F5),
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(width: 30),
-                    Text('Siguiendo'),
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: SegmentedButton<bool>(
+                  segments: const [
+                    ButtonSegment(value: false, label: Text('Para ti')),
+                    ButtonSegment(value: true, label: Text('Siguiendo')),
                   ],
+                  selected: {following},
+                  onSelectionChanged: (s) =>
+                      setState(() => following = s.first),
                 ),
               ),
               Expanded(
-                child: PageView.builder(
-                  scrollDirection: Axis.vertical,
-                  itemCount: MockData.posts.length,
-                  itemBuilder: (context, index) {
-                    return PostCard(
-                      key: ValueKey(MockData.posts[index].id),
-                      post: MockData.posts[index],
-                    );
-                  },
-                ),
+                child: posts.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('Todavía no sigues creadores.'),
+                            TextButton(
+                              onPressed: () =>
+                                  setState(() => following = false),
+                              child: const Text('Descubrir creadores'),
+                            ),
+                          ],
+                        ),
+                      )
+                    : PageView.builder(
+                        key: ValueKey(
+                          '$following:${posts.map((p) => p.id).join(',')}',
+                        ),
+                        scrollDirection: Axis.vertical,
+                        itemCount: posts.length,
+                        itemBuilder: (_, i) => PostCard(
+                          key: ValueKey(posts[i].id),
+                          post: posts[i],
+                        ),
+                      ),
               ),
             ],
           ),
         ),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 0,
-        onDestinationSelected: (index) {
-          if (index != 0) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Módulo en desarrollo')),
-            );
-          }
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Inicio',
-          ),
-          NavigationDestination(icon: Icon(Icons.search), label: 'Explorar'),
-          NavigationDestination(
-            icon: Icon(Icons.add_circle_outline),
-            label: 'Publicar',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bookmark_border),
-            label: 'Guardados',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            label: 'Perfil',
-          ),
-        ],
       ),
     );
   }
