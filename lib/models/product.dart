@@ -6,6 +6,7 @@ class Product {
   final List<String> sizes;
   final String description;
   final String brand;
+  final String category;
 
   const Product({
     required this.id,
@@ -15,5 +16,6 @@ class Product {
     required this.sizes,
     this.description = '',
     this.brand = 'Marca local',
+    this.category = 'Hoodies',
   });
 }

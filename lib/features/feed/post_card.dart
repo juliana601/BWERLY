@@ -1,33 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../social/social_provider.dart';
+import '../comments/comments_provider.dart';
+import '../comments/comments_sheet.dart';
 
 import '../../models/post.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../product/product_sheet.dart';
 
-class PostCard extends StatefulWidget {
+class PostCard extends ConsumerWidget {
   final Post post;
-
   const PostCard({super.key, required this.post});
-
   @override
-  State<PostCard> createState() => _PostCardState();
-}
-
-class _PostCardState extends State<PostCard>
-    with AutomaticKeepAliveClientMixin {
-  bool liked = false;
-  bool saved = false;
-  bool following = false;
-
-  @override
-  bool get wantKeepAlive => true;
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-
-    final post = widget.post;
-
+  Widget build(BuildContext context, WidgetRef ref) {
+    final social = ref.watch(socialProvider);
+    final actions = ref.read(socialProvider.notifier);
+    final liked = social.likes.contains(post.id);
+    final saved = social.saved.contains(post.id);
+    final following = social.following.contains(post.creator);
+    final count = ref.watch(commentsProvider)[post.id]?.length ?? 0;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -51,12 +43,12 @@ class _PostCardState extends State<PostCard>
         ),
         Positioned(
           right: 8,
-          bottom: 155,
+          bottom: 165,
           child: Column(
             children: [
               IconButton(
                 onPressed: () {
-                  setState(() => liked = !liked);
+                  actions.like(post.id);
                 },
                 icon: Icon(
                   liked ? Icons.favorite : Icons.favorite_border,
@@ -69,8 +61,17 @@ class _PostCardState extends State<PostCard>
                 style: const TextStyle(color: Colors.white),
               ),
               IconButton(
+                tooltip: 'Comentarios',
+                onPressed: () => showComments(context, post.id),
+                icon: const Icon(
+                  Icons.chat_bubble_outline,
+                  color: Colors.white,
+                ),
+              ),
+              Text('$count', style: const TextStyle(color: Colors.white)),
+              IconButton(
                 onPressed: () {
-                  setState(() => saved = !saved);
+                  actions.save(post.id);
                 },
                 icon: Icon(
                   saved ? Icons.bookmark : Icons.bookmark_border,
@@ -106,9 +107,7 @@ class _PostCardState extends State<PostCard>
                       side: const BorderSide(color: Colors.white),
                     ),
                     onPressed: () {
-                      setState(() {
-                        following = !following;
-                      });
+                      actions.follow(post.creator);
                     },
                     child: Text(following ? 'Siguiendo' : 'Seguir'),
                   ),
